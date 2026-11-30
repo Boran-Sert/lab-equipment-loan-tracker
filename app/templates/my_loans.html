@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Ödünçlerim{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Ödünçlerim</h1>
+<table class="table table-striped align-middle">
+  <thead>
+    <tr>
+      <th>Ekipman</th>
+      <th>Alınma</th>
+      <th>Son Tarih</th>
+      <th>İade</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for loan in loans %}
+    <tr>
+      <td>{{ loan.equipment.name }} ({{ loan.equipment.serial_no }})</td>
+      <td>{{ loan.borrowed_at | local_time }}</td>
+      <td>
+        {{ loan.due_date | local_time }}
+        {% if loan.returned_at is none and loan.equipment.status == "OVERDUE" %}
+        <span class="badge status-OVERDUE">Gecikmiş</span>
+        {% endif %}
+      </td>
+      <td>{{ loan.returned_at | local_time if loan.returned_at else "-" }}</td>
+      <td class="text-end">
+        {% if loan.returned_at is none %}
+        <form method="post" action="/loans/{{ loan.id }}/return">
+          <button class="btn btn-success btn-sm">İade Et</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-center text-muted">Henüz ödünç almadınız.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
