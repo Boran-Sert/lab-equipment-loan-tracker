@@ -69,6 +69,10 @@ Yerel geliştirmede Uvicorn host makinede çalıştığı için veritabanına ho
 
 Ana `docker-compose.yml` her iki ortamda aynıdır ve yukarıdaki ölçeklenebilirlik kurallarını bozmaz.
 
+- Ana dosyada `name: lab-equipment-loan-tracker` tanımlıdır. İki compose dosyası aynı klasörde olduğu için bu ad olmadan ikisi de `labequ` proje adını alır ve ana yığın dev `db` konteynerinin yerine geçer.
+- `web` konteynerinin `DATABASE_URL` değeri compose içinde `.env` dosyasındaki `POSTGRES_USER`, `POSTGRES_PASSWORD` ve `POSTGRES_DB` değerlerinden `db:5432` adresiyle kurulur. `.env` içindeki `DATABASE_URL` yalnızca host üzerindeki geliştirme içindir.
+- `POSTGRES_PASSWORD` bağlantı adresinin içine yazıldığı için `@`, `/`, `:` ve `#` karakterlerini içermez.
+
 ## 4. Hedef Ortam ve Kaynak Kısıtları
 
 - Azure for Students aboneliği
@@ -457,10 +461,10 @@ Durum değerleri: Bekliyor / Devam ediyor / Tamamlandı
 |---|---|---|
 | 1. İskelet, modeller, seed | Tamamlandı | seed tekrar çalıştırılabilir, 11 servis testi geçiyor |
 | 2. Arayüz ve rol ayrımı | Tamamlandı | giriş, ödünç, iade, admin ekleme ve bakım HTTP üzerinden doğrulandı |
-| 3. Docker, Compose, Nginx | Bekliyor | |
+| 3. Docker, Compose, Nginx | Tamamlandı | web=3 ile istekler 10/10/10 dağıldı, senaryo nginx üzerinden geçti |
 | 4. Azure dağıtım | Bekliyor | |
 | 5. Locust deneyleri | Bekliyor | |
 | 6. docs diyagramları ve sözde kod | Bekliyor | |
 
-- Commit kuyruğu: 1. ve 2. aşama commitlendi ve push edildi.
+- Commit kuyruğu: 1., 2. ve 3. aşama commitlendi ve push edildi.
 - Son güncelleme: 30 Kasım 2026
