@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Ekipmanlar{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">Ekipmanlar</h1>
+  {% if user.role == "admin" %}
+  <a class="btn btn-success" href="/admin/equipment/new">Yeni Ekipman</a>
+  {% endif %}
+</div>
+
+<form method="get" action="/equipment" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <select class="form-select" name="category">
+      <option value="">Tüm kategoriler</option>
+      {% for item in categories %}
+      <option value="{{ item }}" {% if item == selected.category %}selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select class="form-select" name="lab">
+      <option value="">Tüm laboratuvarlar</option>
+      {% for item in labs %}
+      <option value="{{ item }}" {% if item == selected.lab %}selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select class="form-select" name="status">
+      <option value="">Tüm durumlar</option>
+      {% for item in statuses %}
+      <option value="{{ item }}" {% if item == selected.status %}selected{% endif %}>{{ STATUS_LABELS[item] }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <button class="btn btn-primary w-100">Filtrele</button>
+  </div>
+</form>
+
+<table class="table table-striped align-middle">
+  <thead>
+    <tr>
+      <th>Ad</th>
+      <th>Kategori</th>
+      <th>Seri No</th>
+      <th>Laboratuvar</th>
+      <th>Durum</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in equipment %}
+    <tr>
+      <td>{{ item.name }}</td>
+      <td>{{ item.category }}</td>
+      <td>{{ item.serial_no }}</td>
+      <td>{{ item.lab_name }}</td>
+      <td><span class="badge status-{{ item.status }}">{{ STATUS_LABELS[item.status] }}</span></td>
+      <td class="text-end">
+        {% if item.status == "AVAILABLE" %}
+        <form method="post" action="/equipment/{{ item.id }}/borrow" class="d-inline-flex gap-1">
+          <select class="form-select form-select-sm" name="days">
+            {% for days in loan_days %}
+            <option value="{{ days }}">{{ days }} gün</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-primary btn-sm">Ödünç Al</button>
+        </form>
+        {% endif %}
+        {% if user.role == "admin" %}
+        <a class="btn btn-outline-secondary btn-sm" href="/admin/equipment/{{ item.id }}/edit">Düzenle</a>
+        {% if item.status == "AVAILABLE" %}
+        <form method="post" action="/admin/equipment/{{ item.id }}/maintenance/start" class="d-inline">
+          <button class="btn btn-outline-warning btn-sm">Bakıma Al</button>
+        </form>
+        {% elif item.status == "MAINTENANCE" %}
+        <form method="post" action="/admin/equipment/{{ item.id }}/maintenance/end" class="d-inline">
+          <button class="btn btn-outline-success btn-sm">Bakımdan Çıkar</button>
+        </form>
+        {% endif %}
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="text-center text-muted">Ekipman bulunamadı.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
