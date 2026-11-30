@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Tüm Ödünçler{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3">{{ "Geciken Ödünçler" if overdue else "Tüm Ödünçler" }}</h1>
+  <div class="btn-group">
+    <a class="btn btn-outline-primary {% if not overdue %}active{% endif %}" href="/admin/loans">Tümü</a>
+    <a class="btn btn-outline-danger {% if overdue %}active{% endif %}" href="/admin/loans?overdue=true">Gecikenler</a>
+  </div>
+</div>
+<table class="table table-striped align-middle">
+  <thead>
+    <tr>
+      <th>Öğrenci</th>
+      <th>Ekipman</th>
+      <th>Alınma</th>
+      <th>Son Tarih</th>
+      <th>İade</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for loan in loans %}
+    <tr>
+      <td>{{ loan.user.full_name }}</td>
+      <td>{{ loan.equipment.name }} ({{ loan.equipment.serial_no }})</td>
+      <td>{{ loan.borrowed_at | local_time }}</td>
+      <td>
+        {{ loan.due_date | local_time }}
+        {% if loan.returned_at is none and loan.equipment.status == "OVERDUE" %}
+        <span class="badge status-OVERDUE">Gecikmiş</span>
+        {% endif %}
+      </td>
+      <td>{{ loan.returned_at | local_time if loan.returned_at else "-" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="text-center text-muted">Kayıt bulunamadı.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

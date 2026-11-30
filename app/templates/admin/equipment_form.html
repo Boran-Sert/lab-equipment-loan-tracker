@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ "Ekipmanı Düzenle" if equipment else "Yeni Ekipman" }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ "Ekipmanı Düzenle" if equipment else "Yeni Ekipman" }}</h1>
+<form method="post" action="{{ '/admin/equipment/%d/edit' % equipment.id if equipment else '/admin/equipment/new' }}" class="col-md-6">
+  <div class="mb-3">
+    <label class="form-label" for="name">Ad</label>
+    <input class="form-control" id="name" name="name" maxlength="120" required value="{{ equipment.name if equipment }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="category">Kategori</label>
+    <input class="form-control" id="category" name="category" maxlength="60" required value="{{ equipment.category if equipment }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="serial_no">Seri No</label>
+    <input class="form-control" id="serial_no" name="serial_no" maxlength="60" required value="{{ equipment.serial_no if equipment }}">
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="lab_name">Laboratuvar</label>
+    <input class="form-control" id="lab_name" name="lab_name" maxlength="80" required value="{{ equipment.lab_name if equipment }}">
+  </div>
+  <button class="btn btn-primary">Kaydet</button>
+  <a class="btn btn-link" href="/equipment">Vazgeç</a>
+</form>
+{% endblock %}
