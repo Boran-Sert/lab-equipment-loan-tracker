@@ -1,0 +1,6 @@
+.status-AVAILABLE { background-color: #198754; }
+.status-ON_LOAN { background-color: #0d6efd; }
+.status-OVERDUE { background-color: #dc3545; }
+.status-MAINTENANCE { background-color: #6c757d; }
+
+.login-card { max-width: 400px; }
