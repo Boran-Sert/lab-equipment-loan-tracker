@@ -78,6 +78,8 @@ Ana `docker-compose.yml` her iki ortamda aynıdır ve yukarıdaki ölçeklenebil
 - Azure for Students aboneliği
 - Ubuntu 24.04 LTS
 - VM boyutu: **B1s** (1 vCPU, 1 GB RAM)
+- Bölge: `denmarkeast`. Abonelik yalnızca beş bölgeye izin veriyor ve B1s bunlardan yalnızca bu bölgede sunuluyor.
+- Kaynak grubu `labequ-rg`, VM adı `labequ-vm`, kullanıcı `azureuser`, genel IP statik.
 - Ağ: NSG ve UFW yalnızca 22 (SSH) ve 80 (HTTP) portlarına izin verir
 
 1 GB RAM çok dar bir bütçe. Bu yüzden:
@@ -272,30 +274,9 @@ docker compose down
 
 Verileri de silmek için: `docker compose down -v`
 
-### Azure VM kurulumu (bash)
+### Azure VM kurulumu
 
-Swap:
-
-```bash
-sudo fallocate -l 2G /swapfile
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-sudo swapon /swapfile
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
-free -h
-```
-
-Uygulama:
-
-```bash
-sudo apt update && sudo apt install -y docker.io docker-compose-v2 git
-sudo usermod -aG docker $USER
-git clone <repo-url> lab-equipment-loan-tracker && cd lab-equipment-loan-tracker
-cp .env.example .env
-nano .env
-docker compose up -d --build
-docker compose exec web python -m scripts.seed
-```
+Adımların tek kaynağı README içindeki "Azure VM kurulumu" başlığıdır: az CLI ile VM oluşturma (PowerShell), swap ve UFW (bash), Docker kurulumu ve uygulamanın başlatılması (bash). `.env` içindeki `SECRET_KEY` ve `POSTGRES_PASSWORD` VM üzerinde `openssl rand -hex` ile üretilir.
 
 ## 10. Kod Yazım Stili
 
@@ -462,9 +443,9 @@ Durum değerleri: Bekliyor / Devam ediyor / Tamamlandı
 | 1. İskelet, modeller, seed | Tamamlandı | seed tekrar çalıştırılabilir, 11 servis testi geçiyor |
 | 2. Arayüz ve rol ayrımı | Tamamlandı | giriş, ödünç, iade, admin ekleme ve bakım HTTP üzerinden doğrulandı |
 | 3. Docker, Compose, Nginx | Tamamlandı | web=3 ile istekler 10/10/10 dağıldı, senaryo nginx üzerinden geçti |
-| 4. Azure dağıtım | Bekliyor | |
+| 4. Azure dağıtım | Tamamlandı | genel IP üzerinden senaryo geçti, swap ve yığın yeniden başlatmadan sonra geri geliyor |
 | 5. Locust deneyleri | Bekliyor | |
 | 6. docs diyagramları ve sözde kod | Bekliyor | |
 
-- Commit kuyruğu: 1., 2. ve 3. aşama commitlendi ve push edildi.
-- Son güncelleme: 30 Kasım 2026
+- Commit kuyruğu: 1-4. aşamalar commitlendi ve push edildi.
+- Son güncelleme: 2 Aralık 2026
