@@ -22,7 +22,7 @@
     {% for loan in loans %}
     <tr>
       <td>{{ loan.user.full_name }}</td>
-      <td>{{ loan.equipment.name }} ({{ loan.equipment.serial_no }})</td>
+      <td>{{ loan.equipment.name }} <span class="serial">{{ loan.equipment.serial_no }}</span></td>
       <td>{{ loan.borrowed_at | local_time }}</td>
       <td>
         {{ loan.due_date | local_time }}

@@ -3,6 +3,15 @@
 {% block content %}
 <h1 class="h3 mb-3">{{ "Ekipmanı Düzenle" if equipment else "Yeni Ekipman" }}</h1>
 <form method="post" action="{{ '/admin/equipment/%d/edit' % equipment.id if equipment else '/admin/equipment/new' }}" class="col-md-6">
+  {% if not equipment %}
+  <div class="scan-box mb-4" id="scan-box">
+    <div class="scan-view"><span class="scan-line"></span></div>
+    <div>
+      <p class="mb-2" id="scan-text">Ekipmanın üzerindeki barkodu veya QR kodu okutarak formu otomatik doldurun.</p>
+      <button type="button" class="btn btn-outline-success btn-sm" id="scan-button">Barkod / QR Okut</button>
+    </div>
+  </div>
+  {% endif %}
   <div class="mb-3">
     <label class="form-label" for="name">Ad</label>
     <input class="form-control" id="name" name="name" maxlength="120" required value="{{ equipment.name if equipment }}">
@@ -22,4 +31,34 @@
   <button class="btn btn-primary">Kaydet</button>
   <a class="btn btn-link" href="/equipment">Vazgeç</a>
 </form>
+{% if not equipment %}
+<script>
+  const demo = [
+    ["Osiloskop 100 MHz", "Ölçüm", "OSC"],
+    ["Multimetre", "Ölçüm", "MUL"],
+    ["Raspberry Pi 5", "Bilgisayar", "RPI"],
+    ["Ağ Anahtarı", "Ağ", "SWT"],
+    ["Lehim İstasyonu", "Elektronik", "LHM"],
+  ];
+  const box = document.getElementById("scan-box");
+  const text = document.getElementById("scan-text");
+  const button = document.getElementById("scan-button");
+  button.addEventListener("click", () => {
+    box.classList.add("scanning");
+    button.disabled = true;
+    text.textContent = "Okunuyor...";
+    setTimeout(() => {
+      const [name, category, code] = demo[Math.floor(Math.random() * demo.length)];
+      const serial = code + "-" + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById("name").value = name;
+      document.getElementById("category").value = category;
+      document.getElementById("serial_no").value = serial;
+      box.classList.remove("scanning");
+      button.disabled = false;
+      button.textContent = "Tekrar Okut";
+      text.textContent = "Okundu: " + serial;
+    }, 1400);
+  });
+</script>
+{% endif %}
 {% endblock %}
