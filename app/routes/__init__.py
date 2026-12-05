@@ -23,6 +23,16 @@ def local_time(value: datetime) -> str:
 templates.env.filters["local_time"] = local_time
 
 
+def remaining_text(due_date: datetime) -> str:
+    """Son tarihe ne kadar kaldığını veya ne kadar geciktiğini yazıyla söyler."""
+    seconds = (due_date - datetime.now(timezone.utc)).total_seconds()
+    unit, amount = ("gün", abs(seconds) // 86400) if abs(seconds) >= 86400 else ("saat", abs(seconds) // 3600)
+    return f"{int(amount)} {unit} {'kaldı' if seconds >= 0 else 'gecikti'}"
+
+
+templates.env.filters["remaining_text"] = remaining_text
+
+
 def flash(request: Request, message: str) -> None:
     """Bir sonraki sayfada gösterilecek mesajı oturuma yazar."""
     request.session["flash"] = message

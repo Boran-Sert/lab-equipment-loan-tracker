@@ -204,11 +204,13 @@ lab-equipment-loan-tracker/
       login.html
       equipment_list.html
       my_loans.html
+      profile.html
       admin/
         equipment_form.html
         loans.html
     static/
       app.css
+      logo.png
   scripts/
     seed.py
     collect_stats.sh     VM üzerinde docker stats çıktısını CSV dosyasına yazar

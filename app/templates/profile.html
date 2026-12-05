@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Profilim{% endblock %}
+{% block content %}
+<section class="profile-head">
+  <span class="avatar avatar-lg"></span>
+  <div>
+    <h1>{{ user.full_name }}</h1>
+    <p class="text-muted mb-0">{{ "Yönetici" if user.role == "admin" else "Öğrenci" }} · Bilişim Sistemleri Mühendisliği</p>
+  </div>
+</section>
+
+<section class="stats">
+  <div><strong>{{ summary.this_month }}</strong><span>Bu ay alınan</span></div>
+  <div><strong>{{ summary.active }}</strong><span>Aktif ödünç</span></div>
+  <div><strong>{{ summary.upcoming }}</strong><span>Yaklaşan iade</span></div>
+  <div class="{{ 'stat-late' if summary.overdue }}"><strong>{{ summary.overdue }}</strong><span>Geciken</span></div>
+</section>
+
+<section class="mb-5">
+  <h2 class="section-title">Hesap Bilgileri</h2>
+  <dl class="info-grid">
+    <div><dt>Ad Soyad</dt><dd>{{ user.full_name }}</dd></div>
+    <div><dt>Öğrenci No</dt><dd class="serial">{{ student_no }}</dd></div>
+    <div><dt>E-posta</dt><dd>{{ student_no }}@kocaeli.edu.tr</dd></div>
+    <div><dt>Telefon</dt><dd>+90 5xx xxx xx xx</dd></div>
+    <div><dt>Fakülte</dt><dd>Teknoloji Fakültesi</dd></div>
+    <div><dt>Şifre</dt><dd>•••••••• <span class="link-button ms-2">Değiştir</span></dd></div>
+  </dl>
+</section>
+
+<section class="mb-5">
+  <h2 class="section-title">Aktif Ödünçler</h2>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Ekipman</th>
+        <th>Alınma</th>
+        <th>Son Tarih</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for loan in active_loans %}
+      <tr>
+        <td>
+          <div class="item-name">
+            <img class="thumb" src="/static/equipment/{{ loan.equipment.serial_no.split('-')[0] | lower }}.jpg" alt="" width="56" height="42" onerror="this.style.visibility='hidden'">
+            <span>{{ loan.equipment.name }} <span class="serial">{{ loan.equipment.serial_no }}</span></span>
+          </div>
+        </td>
+        <td>{{ loan.borrowed_at | local_time }}</td>
+        <td>
+          {{ loan.due_date | local_time }}
+          <span class="remaining {{ 'late' if loan.equipment.status == 'OVERDUE' }}">{{ loan.due_date | remaining_text }}</span>
+        </td>
+        <td class="text-end">
+          <form method="post" action="/loans/{{ loan.id }}/return">
+            <button class="btn btn-success btn-sm">İade Et</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="text-center text-muted">Aktif ödünç yok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2 class="section-title">Geçmiş Ödünçler</h2>
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Ekipman</th>
+        <th>Alınma</th>
+        <th>İade</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for loan in past_loans %}
+      <tr>
+        <td>
+          <div class="item-name">
+            <img class="thumb" src="/static/equipment/{{ loan.equipment.serial_no.split('-')[0] | lower }}.jpg" alt="" width="56" height="42" onerror="this.style.visibility='hidden'">
+            <span>{{ loan.equipment.name }} <span class="serial">{{ loan.equipment.serial_no }}</span></span>
+          </div>
+        </td>
+        <td>{{ loan.borrowed_at | local_time }}</td>
+        <td>{{ loan.returned_at | local_time }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="text-center text-muted">Henüz iade edilen ödünç yok.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
