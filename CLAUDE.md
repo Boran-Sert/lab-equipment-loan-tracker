@@ -449,8 +449,8 @@ Durum değerleri: Bekliyor / Devam ediyor / Tamamlandı
 | 2. Arayüz ve rol ayrımı | Tamamlandı | giriş, ödünç, iade, admin ekleme ve bakım HTTP üzerinden doğrulandı |
 | 3. Docker, Compose, Nginx | Tamamlandı | web=3 ile istekler 10/10/10 dağıldı, senaryo nginx üzerinden geçti |
 | 4. Azure dağıtım | Tamamlandı | genel IP üzerinden senaryo geçti, swap ve yığın yeniden başlatmadan sonra geri geliyor |
-| 5. Locust deneyleri | Bekliyor | |
-| 6. docs diyagramları ve sözde kod | Bekliyor | |
+| 5. Locust deneyleri | Tamamlandı | altı koşu hatasız, CSV'ler experiments/results altında; darboğaz tek vCPU ve bcrypt girişi |
+| 6. docs diyagramları ve sözde kod | Tamamlandı | beş Mermaid diyagramı ve sözde kod koddaki yapıyla eşleşiyor |
 
-- Commit kuyruğu: 1-4. aşamalar commitlendi ve push edildi.
-- Son güncelleme: 2 Aralık 2026
+- Commit kuyruğu: 1-6. aşamalar commitlendi ve push edildi.
+- Son güncelleme: 5 Aralık 2026
