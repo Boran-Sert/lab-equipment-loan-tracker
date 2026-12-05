@@ -10,7 +10,7 @@
 
 <form method="get" action="/equipment" class="row g-2 mb-3">
   <div class="col-md-3">
-    <select class="form-select" name="category">
+    <select class="form-select" name="category" onchange="this.form.submit()">
       <option value="">Tüm kategoriler</option>
       {% for item in categories %}
       <option value="{{ item }}" {% if item == selected.category %}selected{% endif %}>{{ item }}</option>
@@ -18,7 +18,7 @@
     </select>
   </div>
   <div class="col-md-3">
-    <select class="form-select" name="lab">
+    <select class="form-select" name="lab" onchange="this.form.submit()">
       <option value="">Tüm laboratuvarlar</option>
       {% for item in labs %}
       <option value="{{ item }}" {% if item == selected.lab %}selected{% endif %}>{{ item }}</option>
@@ -26,7 +26,7 @@
     </select>
   </div>
   <div class="col-md-3">
-    <select class="form-select" name="status">
+    <select class="form-select" name="status" onchange="this.form.submit()">
       <option value="">Tüm durumlar</option>
       {% for item in statuses %}
       <option value="{{ item }}" {% if item == selected.status %}selected{% endif %}>{{ STATUS_LABELS[item] }}</option>
@@ -52,9 +52,14 @@
   <tbody>
     {% for item in equipment %}
     <tr>
-      <td>{{ item.name }}</td>
+      <td>
+        <div class="item-name">
+          <img class="thumb" src="/static/equipment/{{ item.serial_no.split('-')[0] | lower }}.jpg" alt="" width="56" height="42" onerror="this.style.visibility='hidden'">
+          <span>{{ item.name }}</span>
+        </div>
+      </td>
       <td>{{ item.category }}</td>
-      <td>{{ item.serial_no }}</td>
+      <td class="serial">{{ item.serial_no }}</td>
       <td>{{ item.lab_name }}</td>
       <td><span class="badge status-{{ item.status }}">{{ STATUS_LABELS[item.status] }}</span></td>
       <td class="text-end">
