@@ -138,3 +138,33 @@ PowerShell:
 ```powershell
 az group delete --name labequ-rg --yes --no-wait
 ```
+
+## Deneylerin çalıştırılması
+
+Yük testi Locust ile yapılır. Locust VM üzerinde değil, Windows geliştirme makinesinde çalışır; böylece yük üreticisi VM'nin 1 GB belleğini kullanmaz. Locust Docker imajına girmesin diye `requirements.txt` içinde yer almaz, yalnızca yerel venv'e kurulur.
+
+PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+uv pip install locust==2.48.0
+powershell -ExecutionPolicy Bypass -File .\experiments\run_experiments.ps1 -VmIp <VM genel IP adresi>
+```
+
+Betik altı koşuyu sırayla çalıştırır: 10, 50 ve 100 eşzamanlı kullanıcı, her biri `web=1` ve `web=3` ile. Her koşu 2 dakika sürer. Betiğin yaptıkları:
+
+1. VM'de veritabanının `pg_dump` yedeğini `~/backup_<tarih>.sql` dosyasına alır.
+2. Replika sayısını `docker compose up -d --scale web=<N>` ile ayarlar ve nginx'i yeniden başlatır.
+3. Her koşudan önce `experiments/reset_test_loans.sql` ile Locust'un kullandığı dört test hesabının ödünçlerini siler ve 30 saniye bekler. Böylece ödünç geçmişi koşudan koşuya büyümez.
+4. VM'de `scripts/collect_stats.sh` ile `docker stats` kaydını başlatır, Locust'u headless çalıştırır, kaydı durdurur ve CSV dosyasını `scp` ile indirir.
+
+Senaryo (`experiments/locustfile.py`): rastgele bir test öğrencisiyle giriş yapılır, ekipman listesi açılır, müsait bir ekipman 7 günlüğüne ödünç alınır ve hemen iade edilir. Her sanal kullanıcı adımlar arasında 1-3 saniye bekler.
+
+Sonuçlar `experiments/results/` altına yazılır:
+
+| Dosya | İçerik |
+|---|---|
+| `locust_<N>users_web<R>_stats.csv` | Uç nokta başına istek sayısı, hata, ortalama ve yüzdelik yanıt süreleri, RPS |
+| `locust_<N>users_web<R>_stats_history.csv` | Koşu boyunca birkaç saniyede bir alınan aynı metrikler |
+| `locust_<N>users_web<R>_failures.csv` | Hatalı isteklerin dökümü |
+| `dockerstats_<N>users_web<R>.csv` | Konteyner başına CPU ve bellek kullanımı |
