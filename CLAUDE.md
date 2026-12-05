@@ -228,6 +228,7 @@ lab-equipment-loan-tracker/
   experiments/
     locustfile.py
     run_experiments.ps1
+    reset_test_loans.sql  her koşudan önce test hesaplarının ödünçlerini siler
     results/
   Dockerfile
   docker-compose.yml
@@ -385,6 +386,8 @@ Geliştirme zamana yayılmış olarak ilerler. Commit tarihleri **gerçek tarihl
 | 100 | koşu 3 | koşu 6 |
 
 Replika sayısı değiştikten sonra `docker compose restart nginx` çalıştırılması unutulmaz.
+
+Her koşudan önce `experiments/reset_test_loans.sql` yalnızca Locust'un kullandığı dört test hesabının (mehmet, zeynep, can, elif) ödünçlerini siler. Böylece ödünç geçmişi koşudan koşuya büyümez ve koşular eşit koşulda başlar. Deneylerden önce VM'de `pg_dump` yedeği alınır. Ayşe'nin gecikmiş demo ödüncüne dokunulmaz.
 
 ### Koşulma yeri
 
