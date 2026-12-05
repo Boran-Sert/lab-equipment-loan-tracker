@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.models import Equipment, EquipmentStatus, Loan
 
 ALLOWED_LOAN_DAYS = (3, 7, 14)
+UPCOMING_DAYS = 3
 
 ALLOWED_TRANSITIONS = {
     EquipmentStatus.AVAILABLE: {EquipmentStatus.ON_LOAN, EquipmentStatus.MAINTENANCE},
@@ -98,3 +99,17 @@ def refresh_overdue_statuses(db: Session) -> int:
     )
     db.commit()
     return result.rowcount
+
+
+def get_loan_summary(db: Session, user_id: int) -> dict[str, int]:
+    """Kullanıcının bu ay aldığı, aktif, yaklaşan ve geciken ödünç sayılarını verir."""
+    now = datetime.now(timezone.utc)
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    loans = db.scalars(select(Loan).where(Loan.user_id == user_id)).all()
+    active = [loan for loan in loans if loan.returned_at is None]
+    return {
+        "this_month": sum(loan.borrowed_at >= month_start for loan in loans),
+        "active": len(active),
+        "upcoming": sum(now <= loan.due_date <= now + timedelta(days=UPCOMING_DAYS) for loan in active),
+        "overdue": sum(loan.due_date < now for loan in active),
+    }

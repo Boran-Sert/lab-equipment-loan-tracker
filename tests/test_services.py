@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app import services
 from app.database import Base, engine
-from app.models import Equipment, EquipmentStatus, User
+from app.models import Equipment, EquipmentStatus, Loan, User
 
 
 @pytest.fixture
@@ -114,3 +114,19 @@ def test_on_loan_cannot_go_to_maintenance(db: Session, student: User, equipment:
     services.borrow_equipment(db, student.id, equipment.id, 3)
     with pytest.raises(ValueError):
         services.start_maintenance(db, equipment.id)
+
+
+def test_loan_summary_counts(db: Session, student: User, equipment: Equipment) -> None:
+    """Özet; bu ay alınan, aktif, yaklaşan ve geciken ödünç sayılarını doğru verir."""
+    now = datetime.now(timezone.utc)
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    rows = [
+        (now, now + timedelta(days=2), None),
+        (now, now - timedelta(days=1), None),
+        (now, now + timedelta(days=10), None),
+        (month_start - timedelta(days=1), now - timedelta(days=20), now - timedelta(days=21)),
+    ]
+    for borrowed_at, due_date, returned_at in rows:
+        db.add(Loan(user_id=student.id, equipment_id=equipment.id, borrowed_at=borrowed_at, due_date=due_date, returned_at=returned_at))
+    db.flush()
+    assert services.get_loan_summary(db, student.id) == {"this_month": 3, "active": 3, "upcoming": 1, "overdue": 1}
