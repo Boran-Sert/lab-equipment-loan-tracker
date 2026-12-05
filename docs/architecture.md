@@ -4,24 +4,24 @@ Tarayıcı yalnızca nginx'e bağlanır. Nginx istekleri `web` servisinin replik
 
 ```mermaid
 flowchart TB
-    client["Tarayıcı<br/>Jinja2 sayfaları + Bootstrap 5 (CDN)"]
+    client["Tarayıcı<br/>Jinja2 sayfaları +<br/>Bootstrap 5 (CDN)"]
     subgraph vm["Azure VM üzerinde Docker Compose"]
         nginx["nginx:alpine<br/>ters vekil sunucu, :80"]
         subgraph webs["web servisi, 1..N replika"]
-            web1["web-1<br/>FastAPI + Uvicorn :8000"]
-            web2["web-2<br/>FastAPI + Uvicorn :8000"]
-            web3["web-3<br/>FastAPI + Uvicorn :8000"]
+            web1["web-1<br/>FastAPI +<br/>Uvicorn :8000"]
+            web2["web-2<br/>FastAPI +<br/>Uvicorn :8000"]
+            web3["web-3<br/>FastAPI +<br/>Uvicorn :8000"]
         end
         db[("db<br/>PostgreSQL 16 :5432")]
         vol[("pgdata<br/>named volume")]
     end
     client -- "HTTP :80" --> nginx
-    nginx -- "upstream web:8000" --> web1
+    nginx --> web1
     nginx -- "upstream web:8000" --> web2
-    nginx -- "upstream web:8000" --> web3
-    web1 -- "SQLAlchemy + psycopg" --> db
+    nginx --> web3
+    web1 --> db
     web2 -- "SQLAlchemy + psycopg" --> db
-    web3 -- "SQLAlchemy + psycopg" --> db
+    web3 --> db
     db --- vol
 ```
 
