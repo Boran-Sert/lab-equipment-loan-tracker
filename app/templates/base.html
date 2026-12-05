@@ -4,34 +4,45 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Ekipman Ödünç Takip{% endblock %}</title>
+  <link rel="icon" href="/static/logo.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
-  <nav class="navbar navbar-expand bg-dark navbar-dark mb-4">
-    <div class="container">
-      <a class="navbar-brand" href="/equipment">Ekipman Ödünç Takip</a>
+  {% block header %}
+  <header class="site-header">
+    <div class="site-header-row">
+      <a class="brand" href="/equipment">
+        <img src="/static/logo.png" alt="Kocaeli Üniversitesi" width="44" height="44">
+        <span><strong>Kocaeli Üniversitesi</strong><small>Laboratuvar Ekipman Takibi</small></span>
+      </a>
       {% if user %}
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link" href="/equipment">Ekipmanlar</a></li>
-        <li class="nav-item"><a class="nav-link" href="/loans/my">Ödünçlerim</a></li>
+      <nav class="site-nav">
+        <a class="{{ 'active' if request.url.path == '/equipment' }}" href="/equipment">Ekipmanlar</a>
+        <a class="{{ 'active' if request.url.path == '/loans/my' }}" href="/loans/my">Ödünçlerim</a>
         {% if user.role == "admin" %}
-        <li class="nav-item"><a class="nav-link" href="/admin/loans">Tüm Ödünçler</a></li>
+        <a class="{{ 'active' if request.url.path == '/admin/loans' }}" href="/admin/loans">Tüm Ödünçler</a>
         {% endif %}
-      </ul>
-      <form method="post" action="/logout" class="d-flex align-items-center gap-3">
-        <span class="navbar-text">{{ user.full_name }}</span>
-        <button class="btn btn-outline-light btn-sm">Çıkış</button>
+      </nav>
+      <form method="post" action="/logout" class="site-user">
+        <a class="site-user-name {{ 'active' if request.url.path == '/profile' }}" href="/profile">
+          <span class="avatar avatar-sm"></span>{{ user.full_name }}
+        </a>
+        <button class="link-button">Çıkış</button>
       </form>
       {% endif %}
     </div>
-  </nav>
-  <main class="container">
+    <div class="ruler"></div>
+  </header>
+  {% endblock %}
+  {% block main %}
+  <main class="page">
     {% set message = request.session.pop("flash", None) %}
     {% if message %}
     <div class="alert alert-info">{{ message }}</div>
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+  {% endblock %}
 </body>
 </html>
