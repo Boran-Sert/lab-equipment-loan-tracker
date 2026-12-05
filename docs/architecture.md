@@ -3,7 +3,7 @@
 Tarayıcı yalnızca nginx'e bağlanır. Nginx istekleri `web` servisinin replikalarına dağıtır. Her replika aynı FastAPI uygulamasını çalıştırır ve aynı PostgreSQL veritabanını kullanır. Oturum imzalı cookie içinde tutulduğu için replikalar arasında paylaşılan bir durum yoktur.
 
 ```mermaid
-flowchart LR
+flowchart TB
     client["Tarayıcı<br/>Jinja2 sayfaları + Bootstrap 5 (CDN)"]
     subgraph vm["Azure VM üzerinde Docker Compose"]
         nginx["nginx:alpine<br/>ters vekil sunucu, :80"]

@@ -12,7 +12,7 @@ erDiagram
         varchar full_name "120"
         varchar email UK "190, indeksli"
         varchar password_hash "60, bcrypt"
-        varchar role "20, student veya admin"
+        varchar role "20, student/admin"
     }
 
     equipment {
@@ -21,7 +21,7 @@ erDiagram
         varchar category "60"
         varchar serial_no UK "60"
         varchar lab_name "80"
-        varchar status "20, AVAILABLE, ON_LOAN, OVERDUE, MAINTENANCE"
+        varchar status "20, dört durumdan biri"
     }
 
     loans {
